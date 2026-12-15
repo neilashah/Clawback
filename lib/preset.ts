@@ -22,6 +22,11 @@ export interface PresetBenefit {
   /** Worth varies per person. The preset value is a placeholder and the user's value is never overwritten. */
   variable?: true;
 }
+/** A bonus earning category, e.g. { mult: 3, what: "Dining" } → "3× Dining". */
+export interface EarnRate {
+  mult: number;
+  what: string;
+}
 export interface PresetCard {
   key: string;
   /** Part of the "Load my 3 cards" starter set. Others are added from Cards → Add a known card. */
@@ -29,6 +34,8 @@ export interface PresetCard {
   name: string;
   color: string;
   annual_fee: number;
+  /** Points/miles earned, for reference under the card. Highest multiplier first; "Everything else" last. */
+  earn?: EarnRate[];
   benefits: PresetBenefit[];
 }
 
@@ -39,6 +46,12 @@ export const PRESET: PresetCard[] = [
     name: "Sapphire Reserve",
     color: "#1D4ED8",
     annual_fee: 795,
+    earn: [
+      { mult: 8, what: "Chase Travel" },
+      { mult: 4, what: "Flights & hotels booked direct" },
+      { mult: 3, what: "Dining" },
+      { mult: 1, what: "Everything else" },
+    ],
     benefits: [
       { name: "Travel credit ✦", value: 300, freq: "annual", terms: "travel credit" },
       { name: "The Edit hotel credit", value: 500, freq: "annual", terms: "the edit|edit credit" },
@@ -57,6 +70,11 @@ export const PRESET: PresetCard[] = [
     name: "Amex Platinum",
     color: "#334155",
     annual_fee: 895,
+    earn: [
+      { mult: 5, what: "Flights booked direct or via Amex Travel" },
+      { mult: 5, what: "Prepaid hotels via Amex Travel" },
+      { mult: 1, what: "Everything else" },
+    ],
     benefits: [
       { name: "Resy dining credit", value: 100, freq: "quarterly", terms: "resy" },
       // Renamed "Lodging Credit" Oct 22, 2026; now also prepaid Airbnb Luxe (2+ nights) via Amex Travel.
@@ -84,6 +102,10 @@ export const PRESET: PresetCard[] = [
     name: "Delta Reserve",
     color: "#B91C1C",
     annual_fee: 650,
+    earn: [
+      { mult: 3, what: "Delta purchases & Delta Stays" },
+      { mult: 1, what: "Everything else" },
+    ],
     benefits: [
       { name: "Resy credit", value: 20, freq: "monthly", terms: "resy" },
       { name: "Rideshare credit", value: 10, freq: "monthly", terms: "rideshare" },
@@ -99,12 +121,23 @@ export const PRESET: PresetCard[] = [
     name: "Marriott Brilliant",
     color: "#BE185D",
     annual_fee: 650,
+    earn: [
+      { mult: 6, what: "Marriott hotels" },
+      { mult: 3, what: "Dining & flights booked direct" },
+      { mult: 2, what: "Everything else" },
+    ],
     benefits: [
       { name: "Dining credit", value: 25, freq: "monthly", terms: "dining credit|brilliant dining" },
       { name: "Free Night Award (85k) ✦", value: 0, freq: "annual", terms: "", variable: true },
     ],
   },
 ];
+
+/** Bonus categories for a card, matched to the catalog by name like the update check. Custom cards get []. */
+export function earnFor(cardName: string): EarnRate[] {
+  const n = cardName.trim().toLowerCase();
+  return PRESET.find((p) => p.name.toLowerCase() === n)?.earn ?? [];
+}
 
 export const STARTER = PRESET.filter((p) => p.starter);
 

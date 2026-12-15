@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { claimWorth, isStatementCredit } from "@/lib/detect";
 import { FREQS, benefitNextReset, benefitPeriod, countsTowardFee, daysUntil, fmtDate, isAnniversary, nextRenewal, nextReset, resetLabel } from "@/lib/periods";
-import { CARD_COLORS, PRESET, STARTER, activeBenefits, todayIso, type PresetCard } from "@/lib/preset";
+import { CARD_COLORS, PRESET, STARTER, activeBenefits, earnFor, todayIso, type PresetCard } from "@/lib/preset";
 import { diffPresets, type PresetChange } from "@/lib/presetSync";
 import { createClient } from "@/lib/supabase/client";
 import { isFullyUsed, isPartlyUsed, remaining as remainingOf, usedAmount } from "@/lib/usage";
@@ -715,6 +715,35 @@ export default function Dashboard({ email }: { email: string }) {
               </div>
             );
           })}
+          {!editMode && cards.some((c) => earnFor(c.name).length) && (
+            <div className="bt-band">
+              <div className="bt-bandlabel">
+                <span>Earning</span>
+                <span className="bt-bandreset">points / miles per $1</span>
+              </div>
+              <div className="bt-cells" style={{ gridTemplateColumns: cols }}>
+                {cards.map((c) => {
+                  const earn = earnFor(c.name);
+                  return (
+                    <div className="bt-cell" key={c.id}>
+                      {earn.length ? (
+                        <ul className="bt-earn">
+                          {earn.map((e) => (
+                            <li key={e.what}>
+                              <span className="bt-earn-mult" style={{ color: onSurface(c.color) }}>{e.mult}&times;</span>
+                              <span className="bt-earn-what">{e.what}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <span className="bt-cell-empty">&middot;</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {!editMode && (
