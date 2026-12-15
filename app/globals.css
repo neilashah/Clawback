@@ -98,6 +98,10 @@ body{margin:0;background:var(--paper);color:var(--ink);
 .bt-cells{display:grid;gap:7px;align-items:start;}
 .bt-cell{display:flex;flex-direction:column;gap:6px;min-width:0;}
 .bt-cell-empty{color:var(--line);font-size:18px;text-align:center;padding:6px 0;user-select:none;}
+.bt-earn{list-style:none;margin:0;padding:0 2px;display:flex;flex-direction:column;gap:5px;}
+.bt-earn li{display:flex;align-items:baseline;gap:6px;min-width:0;}
+.bt-earn-mult{flex:none;min-width:22px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;}
+.bt-earn-what{font-size:10.5px;line-height:1.25;color:var(--ink);min-width:0;}
 .bt-tile{position:relative;text-align:left;border:1px solid;border-radius:12px;padding:9px 9px 8px;cursor:pointer;
   font-family:inherit;display:flex;flex-direction:column;gap:2px;min-height:52px;transition:transform .08s ease;}
 .bt-tile:active{transform:scale(.97);}

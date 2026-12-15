@@ -60,3 +60,7 @@ Append-only. Newest at the bottom.
 - "Annual fee recouped" counts by card year when a renewal date is set.
 - Renewal reminder emails 60 and 30 days before each renewal, listing unused ✦ credits; bundled into the daily reminder email and the test email.
 - Migration `0004_anniversary.sql` (`cards.renews_on`, `renewal_reminders_sent`). Tests: 55 passing.
+
+## Dec 15, 2026, 6:29 PM ET — Bonus category multipliers
+- New **Earning** row at the bottom of the benefit grid lists each card's bonus categories (e.g. "8× Chase Travel", "3× Dining") under its column, for quick reference at checkout. Hidden in edit mode.
+- Rates live in the preset catalog (`earn` in `lib/preset.ts`) and match cards by name, like the update check; custom cards show a dot. No migration. Tests: 58 passing.
