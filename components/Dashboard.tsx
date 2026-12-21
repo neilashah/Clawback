@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { claimWorth, isStatementCredit } from "@/lib/detect";
-import { FREQS, benefitNextReset, benefitPeriod, countsTowardFee, daysUntil, fmtDate, isAnniversary, nextRenewal, nextReset, resetLabel } from "@/lib/periods";
+import { FREQS, benefitNextReset, benefitPeriod, countsTowardFee, daysUntil, fmtDate, isAnniversary, nextRenewal, nextReset, parseDay, resetLabel } from "@/lib/periods";
 import { CARD_COLORS, PRESET, STARTER, activeBenefits, earnFor, todayIso, type PresetCard } from "@/lib/preset";
 import { diffPresets, type PresetChange } from "@/lib/presetSync";
 import { createClient } from "@/lib/supabase/client";
@@ -39,6 +39,8 @@ export default function Dashboard({ email }: { email: string }) {
   const [connections, setConnections] = useState<BankConnection[]>([]);
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
   const [credits, setCredits] = useState<Txn[]>([]);
+  /** Newest transaction date (YYYY-MM-DD) per account, to spot a stale bank feed. */
+  const [newest, setNewest] = useState<Record<string, string>>({});
   /** Email reminders on/off; null until loaded (or if the settings table isn't set up yet). */
   const [reminders, setReminders] = useState<boolean | null>(null);
   const [filter, setFilter] = useState<Filter>("available");
@@ -80,6 +82,12 @@ export default function Dashboard({ email }: { email: string }) {
     setAccounts((ac.data ?? []) as BankAccount[]);
     setCredits((tx.data ?? []) as Txn[]);
     setLoaded(true);
+    // Newest transaction of any kind (charges too) per account: one small indexed query each.
+    const accts = (ac.data ?? []) as BankAccount[];
+    const latest = await Promise.all(
+      accts.map((a) => supabase.from("transactions").select("date").eq("account_id", a.account_id).order("date", { ascending: false }).limit(1).maybeSingle()),
+    );
+    setNewest(Object.fromEntries(accts.flatMap((a, i) => (latest[i].data?.date ? [[a.account_id, latest[i].data!.date as string]] : []))));
     // Separate so a missing settings table (migration 0003 not run yet) doesn't block the app.
     const st = await supabase.from("user_settings").select("reminders").maybeSingle();
     setReminders(st.error ? null : (st.data?.reminders ?? true));
@@ -875,6 +883,7 @@ export default function Dashboard({ email }: { email: string }) {
             <BankSheet
               connections={connections}
               accounts={accounts}
+              newest={newest}
               cards={cards}
               benefits={benefits}
               unmatched={unmatched}
@@ -1114,6 +1123,7 @@ function BenefitForm({
 function BankSheet(props: {
   connections: BankConnection[];
   accounts: BankAccount[];
+  newest: Record<string, string>;
   cards: Card[];
   benefits: Benefit[];
   unmatched: Txn[];
@@ -1125,7 +1135,7 @@ function BankSheet(props: {
   onAssign: (t: Txn, benefitId: string, remember: boolean) => void;
   onIgnore: (t: Txn) => void;
 }) {
-  const { connections, accounts, cards, benefits, unmatched, busy } = props;
+  const { connections, accounts, newest, cards, benefits, unmatched, busy } = props;
   const [token, setToken] = useState("");
   const [pick, setPick] = useState<Record<string, string>>({});
   const [remember, setRemember] = useState(true);
@@ -1141,10 +1151,19 @@ function BankSheet(props: {
           <div className="bt-card-info">
             <div className="bt-card-name">{c.label ?? "SimpleFIN Bridge"}</div>
             <div className="bt-card-count">
-              {accounts.filter((a) => a.account_id.startsWith(`sf:${c.id}:`)).map(acctLabel).join(", ") || "No accounts yet"}
-              {" · "}
-              {c.status === "ok" ? (c.last_synced_at ? `synced ${new Date(c.last_synced_at).toLocaleString()}` : "not synced yet") : <span className="bt-err-text">{c.status}</span>}
+              {c.status === "ok" ? (c.last_synced_at ? `Synced ${new Date(c.last_synced_at).toLocaleString()}` : "Not synced yet") : <span className="bt-err-text">{c.status}</span>}
             </div>
+            {accounts.filter((a) => a.account_id.startsWith(`sf:${c.id}:`)).length === 0 ? (
+              <div className="bt-card-count">No accounts yet</div>
+            ) : (
+              accounts
+                .filter((a) => a.account_id.startsWith(`sf:${c.id}:`))
+                .map((a) => (
+                  <div className="bt-card-count" key={a.account_id}>
+                    {acctLabel(a)} · {newest[a.account_id] ? `newest transaction ${fmtDate(parseDay(newest[a.account_id]))}` : "no transactions yet"}
+                  </div>
+                ))
+            )}
           </div>
           <button className="bt-edit danger" onClick={() => props.onDisconnect(c)} aria-label="Remove connection">
             <Icon name="trash" size={15} />
