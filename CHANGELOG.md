@@ -64,3 +64,7 @@ Append-only. Newest at the bottom.
 ## Dec 15, 2026, 6:29 PM ET — Bonus category multipliers
 - New **Earning** row at the bottom of the benefit grid lists each card's bonus categories (e.g. "8× Chase Travel", "3× Dining") under its column, for quick reference at checkout. Hidden in edit mode.
 - Rates live in the preset catalog (`earn` in `lib/preset.ts`) and match cards by name, like the update check; custom cards show a dot. No migration. Tests: 58 passing.
+
+## Dec 21, 2026, 1:18 PM ET — The Edit credit split; newest transaction per account
+- Sapphire Reserve's **The Edit hotel credit** is now $250 semiannual (Jan–Jun, Jul–Dec) instead of $500 annual, in the preset and `legacy/index.html`. Existing cards pick it up via "Check for benefit updates".
+- Bank screen lists each SimpleFIN account on its own line with its **newest transaction** date, so a stale or lagging bank feed is easy to spot. No migration. Tests: 58 passing.

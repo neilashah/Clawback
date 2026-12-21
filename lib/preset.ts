@@ -54,7 +54,8 @@ export const PRESET: PresetCard[] = [
     ],
     benefits: [
       { name: "Travel credit ✦", value: 300, freq: "annual", terms: "travel credit" },
-      { name: "The Edit hotel credit", value: 500, freq: "annual", terms: "the edit|edit credit" },
+      // $500/yr, split as $250 Jan–Jun and $250 Jul–Dec.
+      { name: "The Edit hotel credit", value: 250, freq: "semiannual", terms: "the edit|edit credit" },
       { name: "Select hotel credit (2026)", value: 250, freq: "annual", terms: "select hotel", until: "2026-12-31" },
       { name: "Dining credit (Exclusive Tables)", value: 150, freq: "semiannual", terms: "dining credit|exclusive tables" },
       { name: "StubHub / viagogo credit", value: 150, freq: "semiannual", terms: "stubhub|viagogo" },
